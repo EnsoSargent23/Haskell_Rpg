@@ -30,7 +30,14 @@ Das Projekt wurde modular aufgebaut, um eine klare Trennung zwischen folgenden B
 - Programmsteuerung
 - Tests
 
+#### Projekt Start
 
+``` bash
+stack build
+stack run
+```
+
+Zugriff über Browser http://127.0.0.1:3000/
 
 ## PROJEKTSTRUKTUR
 ---
