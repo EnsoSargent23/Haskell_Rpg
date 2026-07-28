@@ -29,6 +29,11 @@ data Charakter = Spieler
 data Beruf =      Schwertkämpfer
                 | Bogenschütze
                 | Magier
+                | Waldläufer
+                | Weiser
+                | Dullahan
+                | Gestaltwandler
+                | Phönix
                 deriving Show
 
 data Statistic = Statistic

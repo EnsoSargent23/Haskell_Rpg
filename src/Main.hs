@@ -3,25 +3,45 @@ module Main where
 import Types
 import Logic
 import Render
+import GameData
 import CodeWorld
 
 
 main :: IO ()
-main = animationOf scene
+main = spiel
 
+{-
 scene :: Double -> Picture
 scene t | t >= 0 && t < 10 = circle (t + 1)
         | otherwise = circle 10
+-}
 
-{-
 spiel :: IO ()
 spiel = do
-    -- Test Spieler erstellen : Später wird es ersetzt durch Interaktion durch UI-Eingabe
-    let spieler1 = erstelleSpieler "Valtos" Schwertkämpfer
-    let spieler2 = erstelleSpieler "Ignia" Magier
 
-    let game = erstelleSpiel spieler1 spieler2
+    putStrLn "Wähle deinen Gegener:"
+    putStrLn "1 - Dullahan"
+    putStrLn "2 - Phönix"
+    putStrLn "3 - Gestaltwandler"
+    putStrLn "4 - Waldläufer"
+    putStrLn "5 - Großer Weise"
+    modus <- readLn
+
+    putStrLn "Wähle deinen Namen:"
+    namen <- getLine
+
+    putStrLn "Wähle deine Klasse:"
+    putStrLn "1 - Schwertkämpfer"
+    putStrLn "2 - Bogenschütze"
+    putStrLn "3 - Magier"
+    klasse <- readLn
+
+    let spieler = erstelleCharakter namen (klasseZuBeruf klasse)
+    let monster = erstelleGegner modus
+    let game = erstelleSpiel spieler monster
+
     gameLoop game
+
 -- Spiel
 gameLoop :: GameState -> IO ()
 gameLoop game = do
@@ -31,7 +51,11 @@ gameLoop game = do
 
     -- Solange niemand verloren hat
     if gameOver game
-    then putStrLn "Spiel beendet!"
+    then do
+        putStrLn ""
+        if not (isAlive (p1 game))
+        then putStrLn (name (p2 game) ++ " besiegt " ++ name (p1 game))
+        else putStrLn (name (p1 game) ++ " besiegt " ++ name (p2 game))
     else do
         -- Eingabe : Aktionsauswahl
         input <- readLn
@@ -92,4 +116,4 @@ gameLoop game = do
 
                     2 -> do
                         putStrLn "Item 2 benutzt!"
-                        gameLoop game -}
+                        gameLoop game

@@ -2,6 +2,7 @@ module Logic where
 
 import Data.Maybe
 import Types
+import GameData
 
 
 -- =======================================
@@ -66,43 +67,9 @@ getSkillCost skill = case cost skill of Cost amount -> amount
 
 -- =======================================
 
-
 -- =======================================
--- Initialisierungswerte  (fest)-------
--- Initialisierungsskills  (fest)------
-startStats :: Beruf -> Statistic
-startStats Schwertkämpfer = Statistic 500 500 5000 5000 100 100
-startStats Bogenschütze = Statistic 700 250 3500 3500 300 300
-startStats Magier = Statistic 300 200 2500 2500 5000 5000
-
-startSkills :: Beruf -> Skills
-startSkills Schwertkämpfer = Skills
-    [
-        Skill "Schwerthieb" (Attack 300) (Cost 0) 0,
-        Skill "Eiserner Stand"  (Buff Def 200 2) (Cost 20) 4,
-        Skill "Große Heilung" (Heal 10000) (Cost 5000) 0
-    ]
-startSkills Bogenschütze = Skills
-    [
-        Skill "Zielschuss" (Attack 550) (Cost 80) 2,
-        Skill "Parade" (Buff Def 150 1) (Cost 60) 4,
-        Skill "Große Heilung" (Heal 10000) (Cost 5000) 0
-    ]
-startSkills Magier = Skills
-    [
-        Skill "Feuerball" (Attack 700) (Cost 120) 1,
-        Skill "Manaschild" (Buff Def 250 3) (Cost 250) 5,
-        Skill "Große Heilung" (Heal 10000) (Cost 5000) 0
-    ]
--- =======================================
-
-
--- =======================================
--- Generatoren (Spiel/Spieler)
+-- Generatoren (Spiel)
 ---------------------------------------
-erstelleSpieler :: String -> Beruf -> Charakter
-erstelleSpieler name beruf = Spieler name beruf 1 (startStats beruf) (startSkills beruf) []
-
 erstelleSpiel :: Charakter -> Charakter -> GameState
 erstelleSpiel sp1 sp2 = GameState sp1 sp2 1 1 MainMenu
 ---------------------------------------
@@ -394,6 +361,12 @@ currentPlayer :: GameState -> Charakter
 currentPlayer game
     | turn game == 1 = p1 game
     | otherwise = p2 game
+
+klasseZuBeruf :: Int -> Beruf
+klasseZuBeruf 1 = Schwertkämpfer
+klasseZuBeruf 2 = Bogenschütze
+klasseZuBeruf 3 = Magier
+klasseZuBeruf _ = Schwertkämpfer
 
 canUseSkill :: Charakter -> Skill -> Bool
 canUseSkill spieler skill = getMp spieler >= getSkillCost skill
