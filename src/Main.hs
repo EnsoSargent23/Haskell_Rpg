@@ -3,22 +3,28 @@ module Main where
 import Types
 import Logic
 import Render
+import CodeWorld
 
 
 main :: IO ()
-main = do
+main = animationOf scene
 
+scene :: Double -> Picture
+scene t | t >= 0 && t < 10 = circle (t + 1)
+        | otherwise = circle 10
+
+{-
+spiel :: IO ()
+spiel = do
     -- Test Spieler erstellen : Später wird es ersetzt durch Interaktion durch UI-Eingabe
     let spieler1 = erstelleSpieler "Valtos" Schwertkämpfer
     let spieler2 = erstelleSpieler "Ignia" Magier
 
     let game = erstelleSpiel spieler1 spieler2
     gameLoop game
-
 -- Spiel
 gameLoop :: GameState -> IO ()
 gameLoop game = do
-
     -- clearScreen für die Verhinderung von multiplen Ausgabeframes durch refresh mittels (bash clear)
     clearScreen
     showGame game
@@ -86,4 +92,4 @@ gameLoop game = do
 
                     2 -> do
                         putStrLn "Item 2 benutzt!"
-                        gameLoop game
+                        gameLoop game -}

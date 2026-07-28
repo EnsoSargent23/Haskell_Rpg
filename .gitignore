@@ -1,0 +1,17 @@
+# Stack / Build Ordner (extrem wichtig!)
+.stack-work/
+dist/
+dist-newstyle/
+
+# Kompilierte Haskell-Dateien
+*.o
+*.hi
+
+# VS Code & Editor-Einstellungen
+.vscode/
+.idea/
+*.swp
+
+# Windows-Systemdateien
+Thumbs.db
+desktop.ini

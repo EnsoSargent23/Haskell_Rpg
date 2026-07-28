@@ -1,0 +1,14 @@
+snapshot: nightly-2023-01-01
+
+packages:
+- .
+
+extra-deps:
+- codeworld-api-0.8.1
+- reflex-0.9.4.0
+- dependent-sum-0.7.2.0
+- dependent-map-0.4.0.1
+- patch-0.0.8.4
+- prim-uniq-0.2
+
+allow-newer: true
