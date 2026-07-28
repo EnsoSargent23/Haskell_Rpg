@@ -1,23 +1,25 @@
-
 # ⚔️ Haskell RPG – Basis Rollenspielsystem
 
 
 ## PROJEKTBESCHREIBUNG
 ---
+
 Dieses Projekt ist ein einfaches textbasiertes RPG-System, das in Haskell entwickelt wurde.
 
-Ziel des Projekts ist es, die Grundlagen der funktionalen Programmierung anhand eines kleinen Rollenspiels umzusetzen.
+Ziel des Projekts ist es, die Grundlagen der funktionalen Programmierung anhand eines kleinen rundenbasierten Rollenspiels umzusetzen.
 
-Das Spiel besitzt zwei Charaktere, die rundenbasiert gegeneinander kämpfen.
+Das Spiel besitzt zwei Charaktere, die abwechselnd gegeneinander kämpfen.
 
 Jeder Charakter verfügt über:
 
 - einen Beruf (Klasse)
 - eigene Attribute
-- Fähigkeiten
 - Lebenspunkte
+- maximale Lebenspunkte
 - Manapunkte
-- mögliche Cooldowns für Fähigkeiten
+- maximales Mana
+- Fähigkeiten
+- mögliche Cooldowns
 
 
 Das Projekt wurde modular aufgebaut, um eine klare Trennung zwischen folgenden Bereichen zu erreichen:
@@ -26,26 +28,30 @@ Das Projekt wurde modular aufgebaut, um eine klare Trennung zwischen folgenden B
 - Spiellogik
 - Darstellung
 - Programmsteuerung
+- Tests
 
 
 
 ## PROJEKTSTRUKTUR
 ---
 
+```
 Rpg
 
 |
 ├── Types.hs
 ├── Logic.hs
 ├── Render.hs
-└── Main.hs
+├── Main.hs
+└── UnitTest.hs
+```
 
 
 
-## MODULE
+# MODULE
 ---
 
-### Types.hs
+## Types.hs
 
 Types.hs enthält alle Datenstrukturen des Spiels.
 
@@ -57,6 +63,7 @@ Dieses Modul beschreibt die Bestandteile der Spielwelt:
 - Fähigkeiten
 - Kosten
 - Cooldowns
+- Spielzustand
 
 
 Es beinhaltet keine Spielregeln oder Berechnungen.
@@ -64,11 +71,11 @@ Es beinhaltet keine Spielregeln oder Berechnungen.
 Die Aufgabe dieses Moduls ist ausschließlich die Modellierung der Daten.
 
 
+
 --------------------------------------------------
 
 
-### Logic.hs
-
+## Logic.hs
 
 Logic.hs enthält die komplette Spiellogik.
 
@@ -76,9 +83,13 @@ Hier befinden sich Funktionen für:
 
 - Charaktererstellung
 - Startwerte
-- Fähigkeiten
-- Schadensberechnung
 - Angriffe
+- Schadensberechnung
+- Blockaktionen
+- Fähigkeiten
+- Heilung
+- Mana-Verwaltung
+- Skillkosten
 - Spielende-Erkennung
 
 
@@ -90,8 +101,10 @@ Dies entspricht dem Prinzip der funktionalen Programmierung in Haskell.
 
 
 
+--------------------------------------------------
 
-### Render.hs
+
+## Render.hs
 
 Render.hs ist für die Darstellung zuständig.
 
@@ -100,13 +113,20 @@ Das Modul zeigt:
 - aktuelle Runde
 - aktiven Spieler
 - Charakterinformationen
-- Lebenspunkte
+- HP / MaxHP
+- MP / MaxMP
+- Menüs
+- Skills
 
 
 Die Ausgabe ist vollständig von der Spiellogik getrennt.
 
 
-### Main.hs
+
+--------------------------------------------------
+
+
+## Main.hs
 
 Main.hs ist der Einstiegspunkt des Programms.
 
@@ -115,17 +135,40 @@ Aufgaben:
 1. Spieler erstellen
 2. Spiel initialisieren
 3. Spielschleife starten
-4. Benutzereingaben verarbeiten
+4. Eingaben verarbeiten
+5. Aktionen ausführen
 
 
 
+--------------------------------------------------
 
-## ARCHITEKTUR
+
+## UnitTest.hs
+
+UnitTest.hs enthält Tests für wichtige Spielfunktionen.
+
+
+Getestet werden:
+
+- Spielererstellung
+- Maximalwerte
+- Heilbegrenzung
+- Mana-Begrenzung
+- Skillkosten
+- Angriffe
+- Buffs
+- Skillangriffe
+- fehlendes Mana
+
+
+
+# ARCHITEKTUR
 ---
 
-Das Projekt folgt einer einfachen Trennung von Daten, Logik und Darstellung.
+Das Projekt folgt einer Trennung von Daten, Logik und Darstellung.
 
 
+```
               Main.hs
                  |
                  |
@@ -135,14 +178,15 @@ Das Projekt folgt einer einfachen Trennung von Daten, Logik und Darstellung.
         |
         |
     Types.hs
+```
 
 
 
-## DATENMODELL
+# DATENMODELL
 ---
 
 
-### GameState
+## GameState
 
 Der komplette Zustand eines Kampfes wird in GameState gespeichert.
 
@@ -153,19 +197,24 @@ Enthaltene Daten:
 - p2      = zweiter Spieler
 - runde   = aktuelle Runde
 - turn    = Spieler am Zug
+- menu    = aktuelles Menü
 
 
 Beispiel:
 
+```
 Runde: 2
+
 Spieler 1 ist am Zug
+```
 
 
 
-### CHARAKTERMODELL
+## CHARAKTERMODELL
 
 
-Ein Charakter besitzt folgende Eigenschaften:
+Ein Charakter besitzt:
+
 
 - Name
 - Beruf
@@ -178,18 +227,25 @@ Ein Charakter besitzt folgende Eigenschaften:
 
 Beispiel:
 
+
+```
 Valtos
+
 Klasse: Schwertkämpfer
+
 Level: 1
+```
 
 
 
-### BERUFE
+# BERUFE
+---
+
 
 Das Spiel besitzt drei Klassen:
 
 
-#### Schwertkämpfer
+## Schwertkämpfer
 
 Eigenschaften:
 
@@ -199,7 +255,7 @@ Eigenschaften:
 
 
 
-#### Bogenschütze
+## Bogenschütze
 
 Eigenschaften:
 
@@ -209,7 +265,7 @@ Eigenschaften:
 
 
 
-#### Magier
+## Magier
 
 Eigenschaften:
 
@@ -219,34 +275,62 @@ Eigenschaften:
 
 
 
-### STATISTIKSYSTEM
+# STATISTIKSYSTEM
+---
 
 
-Jeder Charakter besitzt vier Grundwerte:
+Jeder Charakter besitzt folgende Werte:
 
-#### ATT
+
+## ATT
 
 Angriffskraft
 
 
-#### DEF
+## DEF
 
 Verteidigungswert
 
 
-#### HP
+## HP
 
-Lebenspunkte
-
-
-#### MP
-
-Manapunkte
+Aktuelle Lebenspunkte
 
 
+## MaxHP
 
-### FÄHIGKEITENSYSTEM
+Maximal mögliche Lebenspunkte
+
+
+## MP
+
+Aktuelle Manapunkte
+
+
+## MaxMP
+
+Maximal mögliche Manapunkte
+
+
+
+HP und MP können niemals über ihre Maximalwerte steigen.
+
+
+
+Beispiel:
+
+
+```
+HP: 2000 / 2500
+
+MP: 3000 / 5000
+```
+
+
+
+# FÄHIGKEITENSYSTEM
 ---
+
 
 Eine Fähigkeit besteht aus:
 
@@ -261,6 +345,7 @@ Eine Fähigkeit besteht aus:
 Beispiel:
 
 
+```
 Feuerball
 
 Schaden: 700
@@ -268,58 +353,112 @@ Schaden: 700
 Kosten: 120 Mana
 
 Cooldown: 1 Runde
+```
 
 
 
-### SKILLTYPEN
+# SKILLTYPEN
 ---
 
-#### Attack
+
+## Attack
+
 Verursacht direkten Schaden.
 
 
-
 Beispiel:
 
+
+```
 Attack 300
+```
 
 
 
-#### Buff
+## Buff
 
-Erhöht einen Wert für mehrere Runden.
+Erhöht einen Wert.
 
 
 Beispiel:
 
-Verteidigung +200 für 2 Runden
+
+```
+Buff Def 200 2
+```
+
+
+Bedeutet:
+
+
+```
++200 Verteidigung
+
+für 2 Runden
+```
 
 
 
-#### Heal
+Aktuell umgesetzt:
+
+- Verteidigungs-Buffs
+
+
+
+Geplant:
+
+- Buff-Dauer automatisch entfernen
+- weitere Werte buffen
+
+
+
+## Heal
 
 Stellt Lebenspunkte wieder her.
 
 
+Beispiel:
 
-#### Mana
+
+```
+Heal 10000
+```
+
+
+Die Heilung wird auf MaxHP begrenzt.
+
+
+
+## Mana
 
 Stellt Manapunkte wieder her.
 
 
+Beispiel:
+
+
+```
+Mana 500
+```
+
+
+Das Mana wird auf MaxMP begrenzt.
 
 
 
-### KOSTENSYSTEM
+# KOSTENSYSTEM
 ---
 
 
 Jede Fähigkeit besitzt Kosten.
 
+
 Beispiel:
 
 
+```
 Cost 120
+```
 
 
 bedeutet:
@@ -328,35 +467,61 @@ bedeutet:
 Die Fähigkeit benötigt 120 Mana.
 
 
+Vor der Nutzung wird geprüft:
 
-### COOLDOWN-SYSTEM
+
+```
+aktuelles Mana >= Kosten
+```
+
+
+Falls nicht genug Mana vorhanden ist, kann der Skill nicht benutzt werden.
+
+
+
+# COOLDOWN-SYSTEM
 ---
 
 
-Cooldowns speichern Fähigkeiten, die momentan nicht benutzt werden können.
+Cooldowns sind als Datenstruktur vorhanden.
 
 
 Beispiel:
 
 
+```
 Feuerball
 
 noch 2 Runden gesperrt
+```
+
+
+Aktueller Stand:
+
+- Datenstruktur vorhanden
+
+
+Noch offen:
+
+- Cooldown beim Benutzen speichern
+- Runden herunterzählen
+- Skills wieder freigeben
 
 
 
-
-
-## SPIELLOGIK
+# SPIELLOGIK
 ==========
 
 
-### SPIELER ERSTELLEN
+## SPIELER ERSTELLEN
 
 
 Die Funktion:
 
+
+```
 erstelleSpieler
+```
 
 
 erstellt einen neuen Charakter.
@@ -367,104 +532,166 @@ Ablauf:
 
 1. Name setzen
 2. Klasse auswählen
-3. Level auf 1 setzen
+3. Level setzen
 4. Startwerte laden
-5. Fähigkeiten vergeben
+5. Skills vergeben
 
 
 
 Beispiel:
 
 
+```
 erstelleSpieler "Valtos" Schwertkämpfer
+```
 
 
 
-
-
-### SPIELINITIALISIERUNG
+# SPIELINITIALISIERUNG
+---
 
 
 Ein neues Spiel wird erstellt mit:
 
 
+```
 erstelleSpiel
+```
 
 
 Startwerte:
 
 
+```
 Runde = 1
 
 Spieler am Zug = 1
+```
 
 
 
+# KAMPFSYSTEM
+---
 
 
-### KAMPFSYSTEM
+Normale Angriffe werden durch:
 
 
-Der Angriff wird durch:
-
-
+```
 attack
+```
 
 
 ausgeführt.
 
 
+
 Schadensberechnung:
 
 
+```
 Schaden = Angriff - Verteidigung
-
-
-Negative Werte werden verhindert.
+```
 
 
 Minimaler Schaden:
 
 
-0
+```
+1
+```
 
 
 
 Beispiel:
 
 
+```
 Angriff: 700
 
 Verteidigung: 200
 
 
 700 - 200 = 500 Schaden
+```
 
 
 
+# SKILLSYSTEM
+---
 
-### SPIELSCHLEIFE
+
+Skills werden über:
+
+
+```
+useSkill
+```
+
+
+ausgeführt.
+
+
+Ablauf:
+
+
+```
+Skill auswählen
+
+↓
+
+Mana prüfen
+
+↓
+
+Mana-Kosten bezahlen
+
+↓
+
+Effekt anwenden
+
+↓
+
+Spieler wechseln
+```
+
+
+
+Unterstützte Effekte:
+
+
+[X] Angriff
+
+[X] Heilung
+
+[X] Mana
+
+[X] Verteidigungs-Buff
+
+
+
+# SPIELSCHLEIFE
+---
 
 
 Die Hauptsteuerung befindet sich in:
 
 
+```
 gameLoop
+```
 
 
 
 Ablauf:
 
 
+```
 Spiel anzeigen
 
 ↓
 
 Spiel beendet?
-
-↓
-
-Nein
 
 ↓
 
@@ -481,12 +708,59 @@ Neuen Zustand erzeugen
 ↓
 
 Wiederholen
+```
 
 
 
+# TESTSYSTEM
+---
 
 
-## AKTUELLER ENTWICKLUNGSSTAND
+UnitTest.hs überprüft wichtige Funktionen automatisch.
+
+
+Aktuelle Tests:
+
+
+[X] Spieler Erstellung
+
+[X] HP / MP Maximalwerte
+
+[X] Heilbegrenzung
+
+[X] Manabegrenzung
+
+[X] Skillkosten
+
+[X] Angriffssystem
+
+[X] Skillangriffe
+
+[X] Verteidigungsbuff
+
+[X] Mana-Prüfung
+
+
+
+Alle Tests erfolgreich:
+
+
+```
+Player Generation: True
+Heal Limit: True
+Mana Limit: True
+Skill Cost: True
+Attack: True
+Defence Buff: True
+Skill Attack: True
+No Mana: True
+Max Stats: True
+```
+
+
+
+# AKTUELLER ENTWICKLUNGSSTAND
+---
 
 
 Implementiert:
@@ -498,46 +772,84 @@ Implementiert:
 
 [X] Attribute
 
+[X] HP / MaxHP System
+
+[X] MP / MaxMP System
+
 [X] Fähigkeiten-Struktur
 
-[X] Mana-Kosten
+[X] Skillkosten
 
-[X] Cooldown-Struktur
+[X] Skillausführung
 
-[X] Runden-System
+[X] Heilung
+
+[X] Mana-Regeneration
+
+[X] Buff-System
 
 [X] Angriffssystem
+
+[X] Block-System
+
+[X] Runden-System
 
 [X] Spielende-Erkennung
 
 [X] Konsolendarstellung
 
+[X] UnitTests
 
 
 
-
-## GEPLANTE ERWEITERUNGEN
+# GEPLANTE ERWEITERUNGEN
 ---
 
-### Fähigkeiten benutzen
+
+## Cooldown-System aktivieren
 
 
-Aktuell existieren Fähigkeiten nur als Daten.
+Aktuell existiert die Datenstruktur.
 
 
 Geplant:
 
-useSkill
+
+Skill benutzen
+
+↓
+
+Cooldown speichern
+
+↓
+
+Runden zählen
+
+↓
+
+Skill wieder freigeben
 
 
-Damit können Spieler aktiv Fähigkeiten auswählen.
+
+--------------------------------------------------
+
+
+## Buff-System erweitern
+
+
+Geplant:
+
+
+- Dauer automatisch verwalten
+- Buff entfernen
+- mehrere Stat-Typen unterstützen
 
 
 
+--------------------------------------------------
 
 
-
-### Inventar-System
+## Inventar-System
 
 
 Geplante Erweiterung:
@@ -546,16 +858,22 @@ Geplante Erweiterung:
 Items:
 
 - Heiltränke
+- Mana-Tränke
 - Waffen
 - Rüstungen
 
 
 
-### Erfahrungssystem
+--------------------------------------------------
+
+
+## Erfahrungssystem
+
 
 Geplant:
 
 
+```
 Sieg
 
 ↓
@@ -566,19 +884,28 @@ Erfahrung erhalten
 
 Level erhöhen
 
+↓
+
+Stats verbessern
+```
 
 
 
-### Gegner-KI
+--------------------------------------------------
 
-Eine Computersteuerung könnte ergänzt werden.
+
+## Gegner-KI
+
+
+Eine Computersteuerung soll ergänzt werden.
 
 
 Beispiel:
 
 
+```
 enemyTurn
+```
 
 
-Damit wären Kämpfe gegen NPCs möglich.
-
+Damit werden Kämpfe gegen NPCs möglich.

@@ -5,9 +5,15 @@ data GameState = GameState
                     p1      :: Charakter,
                     p2      :: Charakter,
                     runde   :: Int,
-                    turn    :: Int
+                    turn    :: Int,
+                    menu    :: MenuState
                 }
                 deriving Show
+
+data MenuState =      MainMenu
+                    | SkillMenu
+                    | ItemMenu
+                    deriving Show
 
 data Charakter = Spieler
                 {
@@ -27,10 +33,12 @@ data Beruf =      Schwertkämpfer
 
 data Statistic = Statistic
                 {
-                    att :: Int,
-                    def :: Int,
-                    hp :: Int,
-                    mp :: Int
+                    att     :: Int,
+                    def     :: Int,
+                    hp      :: Int,
+                    maxHp   :: Int,
+                    mp      :: Int,
+                    maxMp   :: Int
                 }
                 deriving Show
 
@@ -56,11 +64,14 @@ data Skilltype =      Attack Int
                     | Mana Int
                     deriving Show
 
-data StatType =   Att
-                | Def
-                | Hp
-                | Mp
-                deriving Show
+data StatType =
+                      Att
+                    | Def
+                    | Hp
+                    | Mp
+                    | MaxHp
+                    | MaxMp
+                    deriving Show
 
 data Cost      =      Cost Int
                     deriving Show
