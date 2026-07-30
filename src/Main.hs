@@ -79,8 +79,8 @@ gameLoop game = do
                         gameLoop newGame
 
                     4 -> do
-                        putStrLn "Charging HP/MP!"
-                        gameLoop game
+                        let newGame = charge game
+                        gameLoop newGame
 
                     5 -> do
                         let newGame = game { menu = ItemMenu }
@@ -108,12 +108,12 @@ gameLoop game = do
 
 
             ItemMenu ->
-                case input of
+                case getItem (currentPlayer game) input of
 
-                    1 -> do
-                        putStrLn "Item 1 benutzt!"
-                        gameLoop game
+                    Just item -> do
+                        let newGame = useItem game item
+                        gameLoop newGame
 
-                    2 -> do
-                        putStrLn "Item 2 benutzt!"
+                    Nothing -> do
+                        putStrLn "Item existiert nicht !"
                         gameLoop game

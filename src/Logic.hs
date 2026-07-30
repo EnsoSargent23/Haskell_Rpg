@@ -65,6 +65,25 @@ findBlock (x:xs) =
 getSkillCost :: Skill -> Int
 getSkillCost skill = case cost skill of Cost amount -> amount
 
+getItem :: Charakter -> Int -> Maybe Item
+getItem spieler index = getItemFromList (getItems spieler) index
+
+getItemFromList :: [Item] -> Int -> Maybe Item
+getItemFromList [] _ = Nothing
+getItemFromList (x:_) 1 = Just x
+getItemFromList (_:xs) n
+    | n > 1 = getItemFromList xs (n-1)
+    | otherwise = Nothing
+
+getItems :: Charakter -> [Item]
+getItems spieler =
+    case items spieler of
+        Items itemList -> itemList
+
+getAmount :: Item -> Int
+getAmount item = amountItem item
+
+
 -- =======================================
 
 -- =======================================
@@ -131,6 +150,40 @@ blockPlayer2 game = GameState play1 newPlay2 newRound newTurn MainMenu
             play2 = p2 game
             amount = getBlockAmount play2
             newStat = (stats play2) { def = getDef play2 + amount }
+            newPlay2 = play2 {stats = newStat}
+            newRound = runde game
+            newTurn = 1
+
+charge :: GameState -> GameState
+charge game
+    | turn game == 1 = chargePlayer1 game
+    | turn game == 2 = chargePlayer2 game
+    | otherwise = game
+
+chargePlayer1 :: GameState -> GameState
+chargePlayer1 game = GameState newPlay1 play2 newRound newTurn MainMenu
+        where
+            play1 = p1 game
+            play2 = p2 game
+            newStat = (stats play1)
+                        {
+                        hp = min (getMaxHp play1) (getHp play1 + 200),
+                        mp = min (getMaxMp play1) (getMp play1 + 100)
+                        }
+            newPlay1 = play1 {stats = newStat}
+            newRound = runde game
+            newTurn = 2
+
+chargePlayer2 :: GameState -> GameState
+chargePlayer2 game = GameState play1 newPlay2 newRound newTurn MainMenu
+        where
+            play1 = p1 game
+            play2 = p2 game
+            newStat = (stats play2)
+                {
+                    hp = min (getMaxHp play2) (getHp play2 + 200),
+                    mp = min (getMaxMp play2) (getMp play2 + 100)
+                }
             newPlay2 = play2 {stats = newStat}
             newRound = runde game
             newTurn = 1
@@ -343,6 +396,129 @@ paySkillCost spieler skill =
         spieler { stats = newStat }
 -- =======================================
 
+
+useItem :: GameState -> Item -> GameState
+useItem game item
+    | turn game == 1 = useItemPlayer1 game item
+    | turn game == 2 = useItemPlayer2 game item
+    | otherwise = game
+
+
+useItemPlayer1 :: GameState -> Item -> GameState
+useItemPlayer1 game item =
+    let
+        player1 = removeItem (p1 game) item
+        newGame = game { p1 = player1 }
+    in
+        applyItem newGame item
+
+useItemPlayer2 :: GameState -> Item -> GameState
+useItemPlayer2 game item =
+    let
+        player2 = removeItem (p2 game) item
+        newGame = game { p2 = player2 }
+    in
+        applyItem newGame item
+
+applyItem :: GameState -> Item -> GameState
+applyItem game item =
+    case effectItem item of
+
+        HpPot wert ->
+            itemHeal game wert
+        MpPot wert ->
+            itemMana game wert
+        AttPot wert ->
+            itemAttack game wert
+        DefPot wert ->
+            itemDefense game wert
+
+itemHeal :: GameState -> Int -> GameState
+itemHeal game amount
+    | turn game == 1 = healPlayer1 game amount
+    | turn game == 2 = healPlayer2 game amount
+    | otherwise = game
+
+itemMana :: GameState -> Int -> GameState
+itemMana game amount
+    | turn game == 1 = manaPlayer1 game amount
+    | turn game == 2 = manaPlayer2 game amount
+    | otherwise = game
+
+itemAttack :: GameState -> Int -> GameState
+itemAttack game amount
+    | turn game == 1 = boostAttackPlayer1 game amount
+    | turn game == 2 = boostAttackPlayer2 game amount
+    | otherwise = game
+
+itemDefense :: GameState -> Int -> GameState
+itemDefense game amount
+    | turn game == 1 = boostDefensePlayer1 game amount
+    | turn game == 2 = boostDefensePlayer2 game amount
+    | otherwise = game
+
+boostAttackPlayer1 :: GameState -> Int -> GameState
+boostAttackPlayer1 game amount =
+    GameState newPlayer1 player2 newRound newTurn MainMenu
+    where
+        player1 = p1 game
+        player2 = p2 game
+        newAtt = getAtt player1 + amount
+        newStat = (stats player1) { att = newAtt }
+        newPlayer1 = player1 {stats = newStat}
+        newRound = runde game
+        newTurn = 2
+
+
+boostAttackPlayer2 :: GameState -> Int -> GameState
+boostAttackPlayer2 game amount =
+    GameState player1 newPlayer2 newRound newTurn MainMenu
+    where
+        player1 = p1 game
+        player2 = p2 game
+        newAtt = getAtt player2 + amount
+        newStat = (stats player2) { att = newAtt }
+        newPlayer2 = player2 {stats = newStat}
+        newRound = runde game + 1
+        newTurn = 1
+
+boostDefensePlayer1 :: GameState -> Int -> GameState
+boostDefensePlayer1 game amount =
+    GameState newPlayer1 player2 newRound newTurn MainMenu
+    where
+        player1 = p1 game
+        player2 = p2 game
+        newDef = getDef player1 + amount
+        newStat = (stats player1) { def = newDef }
+        newPlayer1 = player1 {stats = newStat}
+        newRound = runde game
+        newTurn = 2
+
+
+boostDefensePlayer2 :: GameState -> Int -> GameState
+boostDefensePlayer2 game amount =
+    GameState player1 newPlayer2 newRound newTurn MainMenu
+    where
+        player1 = p1 game
+        player2 = p2 game
+        newDef = getDef player2 + amount
+        newStat = (stats player2) { def = newDef }
+        newPlayer2 = player2 {stats = newStat}
+        newRound = runde game + 1
+        newTurn = 1
+
+removeItem :: Charakter -> Item -> Charakter
+removeItem spieler item = spieler
+    {
+        items = Items (removeFromList (getItems spieler) item)
+    }
+
+removeFromList :: [Item] -> Item -> [Item]
+removeFromList [] _ = []
+removeFromList (x:xs) item
+    | nameItem x == nameItem item && amountItem x > 1 = x { amountItem = ( (getAmount x) - 1 ) } : xs
+    | nameItem x == nameItem item && amountItem x == 1 = xs
+    | otherwise = x : removeFromList xs item
 
 -- =======================================
 -- Game Action ------------------------

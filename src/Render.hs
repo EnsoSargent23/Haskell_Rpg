@@ -23,7 +23,21 @@ getSprite Phönix = [
     "|                       |",
     "-------------------------"
     ]
-getSprite Dullahan = [
+getSprite Dullahan= [
+    "-------------------------",
+    "|          ___      |   |",
+    "|   ____  |O O|     |   |",
+    "|   ||||  /___\\    /_\\  |",
+    "|   \\ /--| (_) |----|   |",
+    "|    \\/   \\___/         |",
+    "|        / / \\ \\        |",
+    "|       |O|   |O|       |",
+    "|        |     |        |",
+    "|        T     T        |",
+    "|                       |",
+    "-------------------------"
+    ]
+getSprite Schwertkämpfer= [
     "-------------------------",
     "|          ___      |   |",
     "|   ____  |O O|     |   |",
@@ -38,6 +52,20 @@ getSprite Dullahan = [
     "-------------------------"
     ]
 getSprite Magier = [
+    "-------------------------",
+    "|          ___     _    |",
+    "|         |O O|   |_|   |",
+    "|         /___\\   |_|   |",
+    "|      --| (_) |----|   |",
+    "|     |   \\___/     |   |",
+    "|        / / \\ \\    |   |",
+    "|       |O|   |O|   |   |",
+    "|        |     |    |   |",
+    "|        T     T    |   |",
+    "|                       |",
+    "-------------------------"
+    ]
+getSprite Weiser = [
     "-------------------------",
     "|          ___     _    |",
     "|         |O O|   |_|   |",
@@ -66,6 +94,20 @@ getSprite Gestaltwandler = [
     "-------------------------"
     ]
 getSprite Waldläufer = [
+    "-------------------------",
+    "|     _    ___          |",
+    "|    /|   |< <|         |",
+    "|   /  \\   /___\\        |",
+    "|<=|====O-| (_)-|       |",
+    "|   \\  /   \\___/        |",
+    "|    \\ |  / / \\ \\       |",
+    "|     T  |O|   |O|      |",
+    "|         |     |       |",
+    "|         T     T       |",
+    "|                       |",
+    "-------------------------"
+    ]
+getSprite Bogenschütze = [
     "-------------------------",
     "|     _    ___          |",
     "|    /|   |< <|         |",
@@ -188,8 +230,22 @@ showSkillList (x:xs) index = do
     showSkillList xs (index + 1)
 
 showItems :: Charakter -> IO ()
-showItems spieler = do
-    putStrLn "Items kommen hier"
+showItems spieler =
+    case items spieler of
+        Items itemList -> showItemList itemList 1
+
+
+showItemList :: [Item] -> Int -> IO ()
+showItemList [] _ = return ()
+
+showItemList (x:xs) index = do
+    putStrLn (
+        show index ++ ") "
+        ++ nameItem x
+        ++ " x"
+        ++ show (amountItem x)
+        )
+    showItemList xs (index + 1)
 
 clearScreen :: IO ()
 clearScreen = do

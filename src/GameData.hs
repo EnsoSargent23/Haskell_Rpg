@@ -9,7 +9,7 @@ import Types
 
 erstelleCharakter :: String -> Beruf -> Charakter
 erstelleCharakter name beruf =
-    Spieler name beruf 1 (startStats beruf) (startSkills beruf) []
+    Spieler name beruf 1 (startStats beruf) (startSkills beruf) [] (startItems beruf)
 
 
 erstelleGegner :: Int -> Charakter
@@ -237,4 +237,17 @@ startSkills Weiser =
             (Mana 3000)
             (Cost 0)
             5
+    ]
+
+-- =======================================
+-- Start Items
+-- =======================================
+
+startItems :: Beruf -> Items
+startItems _ =
+    Items
+    [
+        Item "Heiltrank" (HpPot 500) 3,
+        Item "Manatrank" (MpPot 300) 2,
+        Item "Powertrank" (AttPot 4000) 1
     ]

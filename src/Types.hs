@@ -17,12 +17,13 @@ data MenuState =      MainMenu
 
 data Charakter = Spieler
                 {
-                    name     :: String,
-                    beruf    :: Beruf ,
-                    level    :: Int,
-                    stats    :: Statistic,
-                    skills   :: Skills,
-                    cooldowns :: [Cooldown]
+                    name        :: String,
+                    beruf       :: Beruf ,
+                    level       :: Int,
+                    stats       :: Statistic,
+                    skills      :: Skills,
+                    cooldowns   :: [Cooldown],
+                    items       :: Items
                 }
                 deriving Show
 
@@ -46,6 +47,22 @@ data Statistic = Statistic
                     maxMp   :: Int
                 }
                 deriving Show
+
+data Items = Items [Item] deriving Show
+
+data Item = Item {
+                    nameItem    :: String,
+                    effectItem  :: Itemtype,
+                    amountItem  :: Int
+                 }
+                 deriving Show
+
+data Itemtype =   HpPot Int
+                | MpPot Int
+                | AttPot Int
+                | DefPot Int
+                deriving Show
+
 
 data Skills = Skills [Skill] deriving Show
 
