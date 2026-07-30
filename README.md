@@ -4,11 +4,7 @@
 ## PROJEKTBESCHREIBUNG
 ---
 
-Dieses Projekt ist ein einfaches textbasiertes RPG-System, das in Haskell entwickelt wurde.
-
-Ziel des Projekts ist es, die Grundlagen der funktionalen Programmierung anhand eines kleinen rundenbasierten Rollenspiels umzusetzen.
-
-Das Spiel besitzt zwei Charaktere, die abwechselnd gegeneinander kämpfen.
+Dieses Projekt ist ein einfaches textbasiertes turn-based RPG-System, das in Haskell entwickelt wurde.
 
 Jeder Charakter verfügt über:
 
@@ -20,15 +16,13 @@ Jeder Charakter verfügt über:
 - maximales Mana
 - Fähigkeiten
 - mögliche Cooldowns
+- ein Inventar mit Items
+- verwendbare Gegenstände im Kampf
+- rundenbasierter Kampfablauf
+- Gegnerauswahl
+- verschiedene Gegnerklassen
+- Itemverbrauch mit Mengenverwaltung
 
-
-Das Projekt wurde modular aufgebaut, um eine klare Trennung zwischen folgenden Bereichen zu erreichen:
-
-- Datenmodell
-- Spiellogik
-- Darstellung
-- Programmsteuerung
-- Tests
 
 #### Projekt Start
 
@@ -38,22 +32,6 @@ stack run
 ```
 
 Zugriff über Browser http://127.0.0.1:3000/
-
-## PROJEKTSTRUKTUR
----
-
-```
-Rpg
-
-|
-├── Types.hs
-├── Logic.hs
-├── Render.hs
-├── Main.hs
-└── UnitTest.hs
-```
-
-
 
 # MODULE
 ---
@@ -70,14 +48,9 @@ Dieses Modul beschreibt die Bestandteile der Spielwelt:
 - Fähigkeiten
 - Kosten
 - Cooldowns
+- Items
+- Itemeffekte
 - Spielzustand
-
-
-Es beinhaltet keine Spielregeln oder Berechnungen.
-
-Die Aufgabe dieses Moduls ist ausschließlich die Modellierung der Daten.
-
-
 
 --------------------------------------------------
 
@@ -97,18 +70,36 @@ Hier befinden sich Funktionen für:
 - Heilung
 - Mana-Verwaltung
 - Skillkosten
+- Itemverwaltung
+- Inventarverwaltung
+- Itemeffekte
+- Rundenverwaltung
 - Spielende-Erkennung
 
-
-Die Funktionen verändern keine vorhandenen Daten.
-
-Stattdessen werden neue Zustände erzeugt.
-
-Dies entspricht dem Prinzip der funktionalen Programmierung in Haskell.
-
-
-
 --------------------------------------------------
+
+
+## GameData.hs
+
+GameData.hs enthält die festen Spieldaten.
+
+Hier werden alle Startdaten des Spiels verwaltet:
+
+- Charakterklassen
+- Gegner
+- Startattribute
+- Startfähigkeiten
+- Startitems
+
+
+Beispiele:
+
+- Schwertkämpfer
+- Bogenschütze
+- Magier
+- Dullahan
+- Phönix
+- Gestaltwandler
 
 
 ## Render.hs
@@ -124,13 +115,8 @@ Das Modul zeigt:
 - MP / MaxMP
 - Menüs
 - Skills
-
-
-Die Ausgabe ist vollständig von der Spiellogik getrennt.
-
-
-
---------------------------------------------------
+- Items
+- Itemanzahl
 
 
 ## Main.hs
@@ -140,15 +126,13 @@ Main.hs ist der Einstiegspunkt des Programms.
 Aufgaben:
 
 1. Spieler erstellen
-2. Spiel initialisieren
-3. Spielschleife starten
-4. Eingaben verarbeiten
-5. Aktionen ausführen
-
-
-
---------------------------------------------------
-
+2. Gegner auswählen
+3. Spiel initialisieren
+4. Spielschleife starten
+5. Eingaben verarbeiten
+6. Skills auswählen
+7. Items auswählen
+8. Aktionen ausführen
 
 ## UnitTest.hs
 
@@ -178,13 +162,13 @@ Das Projekt folgt einer Trennung von Daten, Logik und Darstellung.
 ```
               Main.hs
                  |
-                 |
-        -----------------
-        |               |
-     Logic.hs      Render.hs
+        -------------------
+        |                 |
+     Logic.hs        Render.hs
         |
-        |
-    Types.hs
+   -------------
+   |           |
+Types.hs   GameData.hs
 ```
 
 
@@ -229,6 +213,7 @@ Ein Charakter besitzt:
 - Attribute
 - Fähigkeiten
 - Cooldowns
+- Items
 
 
 
@@ -248,11 +233,12 @@ Level: 1
 # BERUFE
 ---
 
+## Spieler
 
-Das Spiel besitzt drei Klassen:
+Das Spiel besitzt drei Spielerklassen und mehrere Gegnerklassen:
 
 
-## Schwertkämpfer
+### Schwertkämpfer
 
 Eigenschaften:
 
@@ -262,7 +248,7 @@ Eigenschaften:
 
 
 
-## Bogenschütze
+### Bogenschütze
 
 Eigenschaften:
 
@@ -272,13 +258,40 @@ Eigenschaften:
 
 
 
-## Magier
+### Magier
 
 Eigenschaften:
 
 - sehr viel Mana
 - starke Fähigkeiten
 - geringe Lebenspunkte
+
+## Gegnerklassen
+
+Zusätzlich existieren Gegner:
+
+### Dullahan
+
+Eigenschaften:
+
+- hohe Lebenspunkte
+- starke Verteidigung
+
+
+### Phönix
+
+Eigenschaften:
+
+- hoher Schaden
+- Heilfähigkeit
+
+
+### Gestaltwandler
+
+Eigenschaften:
+
+- ausgeglichene Werte
+- Buff-Fähigkeiten
 
 
 
@@ -289,43 +302,16 @@ Eigenschaften:
 Jeder Charakter besitzt folgende Werte:
 
 
-## ATT
+- ATT (Angriffskraft)
+- DEF (Verteidigungswert)
+- HP  (Aktuelle Lebenspunkte)
+- MaxHP (Maximal mögliche Lebenspunkte)
+- MP (Aktuelle Manapunkte)
+- MaxMP (Maximal mögliche Manapunkte)
 
-Angriffskraft
-
-
-## DEF
-
-Verteidigungswert
-
-
-## HP
-
-Aktuelle Lebenspunkte
-
-
-## MaxHP
-
-Maximal mögliche Lebenspunkte
-
-
-## MP
-
-Aktuelle Manapunkte
-
-
-## MaxMP
-
-Maximal mögliche Manapunkte
-
-
-
-HP und MP können niemals über ihre Maximalwerte steigen.
-
-
+**HP und MP können niemals über ihre Maximalwerte steigen.**
 
 Beispiel:
-
 
 ```
 HP: 2000 / 2500
@@ -333,6 +319,20 @@ HP: 2000 / 2500
 MP: 3000 / 5000
 ```
 
+# INVENTARSYSTEM
+---
+
+Jeder Charakter besitzt ein Inventar.
+
+Items werden mit einer Anzahl gespeichert.
+
+
+Beispiel Items:
+
+- Heiltrank
+- Manatrank
+- Angriffstrank
+- Verteidigungstrank
 
 
 # FÄHIGKEITENSYSTEM
@@ -368,123 +368,17 @@ Cooldown: 1 Runde
 ---
 
 
-## Attack
-
-Verursacht direkten Schaden.
-
-
-Beispiel:
-
-
-```
-Attack 300
-```
-
-
-
-## Buff
-
-Erhöht einen Wert.
-
-
-Beispiel:
-
-
-```
-Buff Def 200 2
-```
-
-
-Bedeutet:
-
-
-```
-+200 Verteidigung
-
-für 2 Runden
-```
-
-
-
-Aktuell umgesetzt:
-
-- Verteidigungs-Buffs
-
-
-
-Geplant:
-
-- Buff-Dauer automatisch entfernen
-- weitere Werte buffen
-
-
-
-## Heal
-
-Stellt Lebenspunkte wieder her.
-
-
-Beispiel:
-
-
-```
-Heal 10000
-```
-
-
-Die Heilung wird auf MaxHP begrenzt.
-
-
-
-## Mana
-
-Stellt Manapunkte wieder her.
-
-
-Beispiel:
-
-
-```
-Mana 500
-```
-
-
-Das Mana wird auf MaxMP begrenzt.
-
+- Attack (direkten Schaden)
+- Buff (Staterhöhung)
+- Heal (Lebenswiederherstellung)
+- Mana (Manawiederherstellung)
 
 
 # KOSTENSYSTEM
 ---
 
-
-Jede Fähigkeit besitzt Kosten.
-
-
-Beispiel:
-
-
-```
-Cost 120
-```
-
-
-bedeutet:
-
-
-Die Fähigkeit benötigt 120 Mana.
-
-
-Vor der Nutzung wird geprüft:
-
-
-```
-aktuelles Mana >= Kosten
-```
-
-
-Falls nicht genug Mana vorhanden ist, kann der Skill nicht benutzt werden.
-
-
+Jede Fähigkeit benötigt für die Aktivierung Kosten.
+Vor der Nutzung wird geprüft ob genug Mana vorhanden ist. Erst wenn genug Mana vorhanden ist kann der Skill eingesetzt werden.
 
 # COOLDOWN-SYSTEM
 ---
@@ -553,48 +447,8 @@ erstelleSpieler "Valtos" Schwertkämpfer
 ```
 
 
-
-# SPIELINITIALISIERUNG
+# Schadensberechung
 ---
-
-
-Ein neues Spiel wird erstellt mit:
-
-
-```
-erstelleSpiel
-```
-
-
-Startwerte:
-
-
-```
-Runde = 1
-
-Spieler am Zug = 1
-```
-
-
-
-# KAMPFSYSTEM
----
-
-
-Normale Angriffe werden durch:
-
-
-```
-attack
-```
-
-
-ausgeführt.
-
-
-
-Schadensberechnung:
-
 
 ```
 Schaden = Angriff - Verteidigung
@@ -603,11 +457,9 @@ Schaden = Angriff - Verteidigung
 
 Minimaler Schaden:
 
-
 ```
 1
 ```
-
 
 
 Beispiel:
@@ -622,58 +474,6 @@ Verteidigung: 200
 700 - 200 = 500 Schaden
 ```
 
-
-
-# SKILLSYSTEM
----
-
-
-Skills werden über:
-
-
-```
-useSkill
-```
-
-
-ausgeführt.
-
-
-Ablauf:
-
-
-```
-Skill auswählen
-
-↓
-
-Mana prüfen
-
-↓
-
-Mana-Kosten bezahlen
-
-↓
-
-Effekt anwenden
-
-↓
-
-Spieler wechseln
-```
-
-
-
-Unterstützte Effekte:
-
-
-[X] Angriff
-
-[X] Heilung
-
-[X] Mana
-
-[X] Verteidigungs-Buff
 
 
 
@@ -719,51 +519,6 @@ Wiederholen
 
 
 
-# TESTSYSTEM
----
-
-
-UnitTest.hs überprüft wichtige Funktionen automatisch.
-
-
-Aktuelle Tests:
-
-
-[X] Spieler Erstellung
-
-[X] HP / MP Maximalwerte
-
-[X] Heilbegrenzung
-
-[X] Manabegrenzung
-
-[X] Skillkosten
-
-[X] Angriffssystem
-
-[X] Skillangriffe
-
-[X] Verteidigungsbuff
-
-[X] Mana-Prüfung
-
-
-
-Alle Tests erfolgreich:
-
-
-```
-Player Generation: True
-Heal Limit: True
-Mana Limit: True
-Skill Cost: True
-Attack: True
-Defence Buff: True
-Skill Attack: True
-No Mana: True
-Max Stats: True
-```
-
 
 
 # AKTUELLER ENTWICKLUNGSSTAND
@@ -798,6 +553,20 @@ Implementiert:
 [X] Angriffssystem
 
 [X] Block-System
+
+[X] Charge-System
+
+[X] Gegnerauswahl
+
+[X] Gegnerklassen
+
+[X] Inventar-System
+
+[X] Itemverwaltung
+
+[X] Itemeffekte
+
+[X] Itemverbrauch
 
 [X] Runden-System
 
@@ -854,25 +623,6 @@ Geplant:
 
 
 --------------------------------------------------
-
-
-## Inventar-System
-
-
-Geplante Erweiterung:
-
-
-Items:
-
-- Heiltränke
-- Mana-Tränke
-- Waffen
-- Rüstungen
-
-
-
---------------------------------------------------
-
 
 ## Erfahrungssystem
 
